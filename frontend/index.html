@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>QuizMaster Pro</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════
+     AUTH PAGE  (shown when not logged in)
+═══════════════════════════════════════════════════ -->
+<div id="authPage" style="display:none">
+  <div class="auth-box">
+    <div class="auth-brand">
+      <div class="auth-logo">📝</div>
+      <h1>QuizMaster Pro</h1>
+      <p>Professional quiz platform for teams &amp; institutions</p>
+    </div>
+
+    <div id="authAlert" class="alert"></div>
+
+    <div class="tabs">
+      <div class="tab active" id="tabLogin"  onclick="switchTab('login')">Sign In</div>
+      <div class="tab"        id="tabSignup" onclick="switchTab('signup')">Create Account</div>
+    </div>
+
+    <!-- Login Form -->
+    <form id="loginForm" onsubmit="doLogin(event)">
+      <div class="fgroup">
+        <label class="flabel">Email Address</label>
+        <input type="email" id="lEmail" class="finput" placeholder="you@example.com" required autocomplete="email"/>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Password</label>
+        <input type="password" id="lPass" class="finput" placeholder="Your password" required autocomplete="current-password"/>
+      </div>
+      <button type="submit" class="btn btn-blue btn-block btn-lg mt8" id="loginBtn">Sign In</button>
+    </form>
+
+    <!-- Register Form -->
+    <form id="signupForm" class="hidden" onsubmit="doRegister(event)">
+      <div class="fgroup">
+        <label class="flabel">Full Name</label>
+        <input type="text" id="sName" class="finput" placeholder="John Doe" required minlength="2" autocomplete="name"/>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Email Address</label>
+        <input type="email" id="sEmail" class="finput" placeholder="you@example.com" required autocomplete="email"/>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Password</label>
+        <input type="password" id="sPass" class="finput" placeholder="Minimum 8 characters" required minlength="8" autocomplete="new-password"/>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">I am a…</label>
+        <select id="sRole" class="finput">
+          <option value="student">Student</option>
+          <option value="teacher">Teacher</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-blue btn-block btn-lg mt8" id="signupBtn">Create Account</button>
+    </form>
+
+    <div class="form-note">
+      Demo accounts — <strong>admin@quiz.com</strong> · <strong>teacher@quiz.com</strong> · <strong>student@quiz.com</strong><br/>
+      Password for all: <strong>Password@123</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     APP PAGE  (shown when logged in)
+═══════════════════════════════════════════════════ -->
+<div id="appPage" class="page">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="tb-brand">
+      <span class="tb-dot"></span>QuizMaster Pro
+    </div>
+    <div class="tb-right">
+      <div class="user-chip">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+        </svg>
+        <span id="chipName">—</span>
+        <span id="chipRole" class="role-tag">—</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="logout()">Sign Out</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar"></nav>
+
+    <!-- Main -->
+    <main class="main">
+
+      <!-- ── ADMIN VIEWS ────────────────────────────── -->
+      <div id="vAdminDash"    class="view"></div>
+      <div id="vAdminQuizzes" class="view"></div>
+      <div id="vAdminUsers"   class="view"></div>
+      <div id="vAdminResults" class="view"></div>
+
+      <!-- ── TEACHER VIEWS ──────────────────────────── -->
+      <div id="vTeacherDash"    class="view"></div>
+      <div id="vTeacherQuizzes" class="view"></div>
+      <div id="vAddQuestion"    class="view"></div>
+      <div id="vTeacherResults" class="view"></div>
+
+      <!-- ── STUDENT VIEWS ──────────────────────────── -->
+      <div id="vStudentDash"    class="view"></div>
+      <div id="vStudentQuizzes" class="view"></div>
+      <div id="vStudentResults" class="view"></div>
+
+      <!-- ── SHARED VIEWS ───────────────────────────── -->
+      <div id="vAttempt" class="view"></div>
+      <div id="vResult"  class="view"></div>
+
+    </main>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     QUIZ MODAL (create / edit)
+═══════════════════════════════════════════════════ -->
+<div class="overlay" id="qzOverlay">
+  <div class="modal">
+    <div class="modal-hd">
+      <h3 id="qzModalTitle">New Quiz</h3>
+      <button class="modal-close" onclick="closeQuizModal()">✕</button>
+    </div>
+    <div class="modal-bd">
+      <input type="hidden" id="qzEditId"/>
+      <div id="qzAlert" class="alert"></div>
+      <div class="fgroup">
+        <label class="flabel">Quiz Title</label>
+        <input type="text" id="qzTitle" class="finput" placeholder="e.g. JavaScript Fundamentals"/>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Description <span class="muted" style="text-transform:none;font-size:.75rem">(optional)</span></label>
+        <textarea id="qzDesc" class="finput" rows="2" placeholder="Brief description of the quiz…" style="resize:vertical"></textarea>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Time Limit (minutes)</label>
+        <input type="number" id="qzTime" class="finput" value="20" min="1" max="180"/>
+      </div>
+      <div class="fgroup">
+        <label class="flabel">Status</label>
+        <select id="qzStatus" class="finput">
+          <option value="1">Active — students can take this quiz</option>
+          <option value="0">Inactive — hidden from students</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeQuizModal()">Cancel</button>
+      <button class="btn btn-blue" id="qzSaveBtn" onclick="saveQuiz()">Save Quiz</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>
